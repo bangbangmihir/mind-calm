@@ -57,6 +57,8 @@ export default function SettingsScreen() {
 
     const handleSoundSelect = async (soundId: SoundId) => {
         await updateSettings({ selectedSound: soundId });
+        // Reschedule notifications with new sound
+        await NotificationService.scheduleAllNotifications();
     };
 
     const handleToggleEnabled = async () => {

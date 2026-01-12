@@ -9,7 +9,7 @@ Notifications.setNotificationHandler({
     handleNotification: async () => {
         return {
             shouldShowAlert: true,
-            shouldPlaySound: false, // We play our own audio on session start
+            shouldPlaySound: true, // Play notification sound
             shouldSetBadge: false,
             shouldShowBanner: true,
             shouldShowList: true,
@@ -66,6 +66,9 @@ export const NotificationService = {
             const settings = await StorageService.loadSettings();
             const allSlots = getAllScheduleSlots(settings.customSlots);
 
+            // Get user's selected sound file for notifications
+            const soundFile = `${settings.selectedSound}.mp3`;
+
             // Schedule a notification for each time slot
             for (const slot of allSlots) {
                 await Notifications.scheduleNotificationAsync({
@@ -73,7 +76,8 @@ export const NotificationService = {
                         title: 'Sit in silence',
                         body: 'One minute. Return to stillness.',
                         data: { slotId: slot.id },
-                        sound: false, // We'll play our own audio
+                        // Use user's selected 1-minute meditation sound
+                        sound: settings.quietMode ? false : soundFile,
                     },
                     trigger: {
                         type: Notifications.SchedulableTriggerInputTypes.DAILY,
@@ -83,7 +87,7 @@ export const NotificationService = {
                 });
             }
 
-            console.log(`Scheduled ${allSlots.length} daily notifications (${FIXED_SCHEDULE_SLOTS.length} fixed + ${settings.customSlots.length} custom)`);
+            console.log(`Scheduled ${allSlots.length} notifications with sound: ${settings.quietMode ? 'off' : soundFile}`);
         } catch (error) {
             console.error('Error scheduling notifications:', error);
             throw error;
